@@ -5,7 +5,7 @@ As our development really starts kicking up, I've decided to log down minutes fr
 ## Code Updates
 
 - Added automatic checks before PR; these checks need to pass before a PR can be merged!
-- Added support for [jest,](https://jestjs.io/ Jest homepage) a JS testing framework that we can use for unit tests.
+- Added support for [jest,](https://jestjs.io/ "Jest homepage") a JS testing framework that we can use for unit tests.
     - Jest is automatically called as part of PR checks!
 - Added rules to protect the main branch
     - You can no longer commit to main. You must create a new branch, then make a PR into main.
