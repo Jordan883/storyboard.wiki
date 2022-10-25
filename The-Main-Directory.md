@@ -28,4 +28,4 @@ Both of these are created when you call `npm i` when setting up the project. You
 
 # `jest.config.js`
 
-For our project, we're using [jest](https://jestjs.io/, "Jest homepage")
+For our project, we're using [jest](https://jestjs.io/ "Jest homepage")
