@@ -24,8 +24,12 @@ Both of these are created when you call `npm i` when setting up the project. You
 
 # `seed.js`
 
-`seed.js` is going to be important for us when we're testing. In testing language, "seeding" a database means you're adding data to it before you run any tests. Seeding a database is helpful because it lets us test various data functions (like getting data, modifying data, etc.) on a consistent baseline data set. (If we didn't seed, we would have to explicitly make consistent data whenever we wanted to run tests...this can be tedious/expensive if done constantly, so it isn't ideal.) Instead, seeding lets us save and repeatedly make baseline data whenever we need to. 
+`seed.js` is going to be important for us when we're testing. In testing language, "seeding" a database means you're adding data to it before you run any tests. Seeding a database is helpful because it lets us test various data functions (like getting data, modifying data, etc.) on a consistent baseline data set. (If we didn't seed, we would have to explicitly make consistent data whenever we wanted to run tests...this can be tedious/expensive if done constantly, so it isn't ideal.) Instead, seeding lets us save and repeatedly make baseline data whenever we need to.
 
 # `jest.config.js`
 
-For our project, we're using [jest](https://jestjs.io/ "Jest homepage")
+For our project, we're using [jest](https://jestjs.io/ "Jest homepage") to test our code. `jest.config.js` contains some baseline config that jest uses. For instance, in this file, we tell jest that we want a coverage report saved in the `coverage` directory and that we want to use v8 to check coverage. We shouldn't need to change very much.
+
+# `basicTest.test.js`
+
+This file contains a single, super-basic jest test case that will always pass. I've made this file for now so that our GitHub action can correctly pass while we don't have any tests set up. As we make code (and be sure to create tests first!), we're going to make new `*.test.js` files with real test cases. Then, we can delete this file.
