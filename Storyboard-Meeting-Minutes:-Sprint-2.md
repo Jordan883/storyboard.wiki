@@ -13,13 +13,13 @@ As our development really starts kicking up, I've decided to log down minutes fr
     - Debating whether to add requirements for code reviews, will create Slack poll about this
 - Refactored devtips files into the project wiki; removed devtips files from the code.
 
-## Project Updates
+## Project Plans
 
 - We want to start pair programming, but this week is hard...midterms for lots of people!
     - We plan to really start pair programming on Friday, 10/28, when most of us are free.
     - In the meantime, we'll code as much as we can individually.
-- Our big focus right now is to really get our features on the ground.
-    - A good place to start: the login system! (Also, security is important for our project requirements.)
+- **Our big focus right now is to really get our features on the ground.**
+    - A good place to start: **the login system!** (Also, security is important for our project requirements.)
     - Backend will take work, but shouldn't be too awful.
     - Frontend is scary! (Especially React!) 
         - Focus on finding online React templates that we could use as a guide
