@@ -1,24 +1,22 @@
-# Project Intro
-
 Hi everyone! Welcome to the Storyboard project. Whether you're new to web programming or experienced, we're all here to learn and have fun (and practice Agile development, most of all). I'm looking forward to working together!
 
-## How Websites Work
+# How Websites Work
 
 For this project, we'll be programming a blog-based website. First, let's take a quick primer on how websites work.
 
 On your browser, when you go to a URL, you are contacting a specific website to give you some information. The URL is basically an *address* to a specific location on a specific computer. (This computer is where the website is stored! It could be some massive server, or a personal computer, in our case.) Once you've contacted the computer, it will look at the request that you gave it, then send back some information (such as a webpage). Thus, the computer is called a *web server.* You contact the server via the URL, and it "serves back" some information.
 
-## Anatomy of a Website/The MERN Stack
+# Anatomy of a Website/The MERN Stack
 
 To make a website, there are a few basic parts you'll need:
 
-### The Backend
+## The Backend
 
 Every website has a **backend.** The backend is made of code that exists on the web server and runs there. The backend code *"is"* the website, so to speak. When a web browser makes a request to our website, our backend is what responds to the request. It's sort of the glue that holds everything together.
 
 In order to have a backend, we need to have some kind of code running on our computer that can receive and respond to requests. For our project, we'll be using **Node.js.** In effect, all that Node does is let us run Javascript on our computer. (Normally, you'd have to use a browser to run Javascript...Node lets us run JS on our computers in the same way as Python or Java.) Therefore we can program Javascript and keep it running on our computer, and it will act as a backend!
 
-### Side Note: `npm`
+## Side Note: `npm`
 
 Another great feature of Node.js is the *Node Package Manager,* or *npm.* Over years of web development, lots of developers have programmed packages for Javascript in order to expand its functionality or help handle difficult tasks. These libraries are kept together and managed via npm, which allows us to download packages for use in our program. (In fact, the rest of our site's anatomy is controlled by these packages!)
 
@@ -28,7 +26,7 @@ Also, whenever you install a package with `npm install [PACKAGENAME]`, the packa
 
 In short, npm is a way to get access to important JS packages and keep track of all of the package dependencies that our program has.
 
-### The Database
+## The Database
 
 Moving back to our site anatomy, most websites also need a **database.** The database is the "long-term storage" for our website. If we want our website to *keep* any data inside of it (i.e. users or posts), we'll need a database to store it.
 
@@ -38,7 +36,7 @@ To work with MongoDB, you'll need to [install and run it on your machine.](https
 
 MongoDB can be a bit finicky at times! If you ever have any questions or need help with Mongo, ping me in Slack and we can work through it together :D
 
-### The API
+## The API
 
 Websites use an *application programming interface* **(API)** to handle incoming requests and send back responses. When a request is sent to our site, it will come in a specific format which contains two key features:
 
@@ -59,7 +57,7 @@ Our API's job is to decode these requests and then send back an appropriate resp
 
 We'll be using **Express API** for our site. Express API is a npm package that let you take in requests, decode them by URL and verb, and respond with some resource (such as a web page).
 
-### The Frontend
+## The Frontend
 
 Of course, the last thing that every website needs is a **frontend.** The frontend is what makes a website a website: it contains all of the visible resources, like webpages, that the user sees when interacting with your site.
 
@@ -67,14 +65,14 @@ To construct our frontend, we'll use **React.** With React, we'll be able to con
 
 I'm not as experienced/confident in React as with the other parts of our site. I'll add information here as we continue development.
 
-### Side Note: `tailwind.css`
+## Side Note: `tailwind.css`
 
 **Tailwind.css** could be another helpful tool when designing our website. It greatly simplifies/streamlines the process of web styling via css. Like React, I'm not as experienced with this service, so I'll add more info here as it comes in.
 
-### Putting it Together
+## Putting it Together
 
 In total, the main set of tech (or *"tech stack"*) that we'll be using is **M**ongoDB, **E**xpress API, **R**eact, and **N**ode.js. Thus, we're using the **MERN** stack!
 
-## Where to Look Next
+# Where to Look Next
 
 I would recommend looking at the Modules page next to learn about some of the basics of how our files will work together.
