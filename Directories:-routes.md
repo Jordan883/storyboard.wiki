@@ -1,5 +1,3 @@
-# `routes`
-
 The routes directory contains the API routing that our app will use. When someone sends a request to our site, it will come in a specific format which contains two key features:
 
 * A URL that specifies our site and where on our site the request wants to look. (The URL can also contain parameters that further specify what the request wants.)
