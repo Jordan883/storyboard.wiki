@@ -1,5 +1,3 @@
-# `async`/`await`
-
 In `mongoConnection.js`, you may notice that we defined our `dbConnection()` function with the `async` keyword. This means that somewhere inside of `dbConnection()`, we have a step that we don't expect to complete instantly. Logically, trying to go through the whole internal process of connecting to the DB is going to take some time for the computer...you can see this on our `MongoClient.connect(...)` step. Because `MongoClient.connect(...)` takes time to do, it is *also* an `async` function!
 
 Unless told otherwise, Javascript will try to complete all of the steps in its functions *instantly*. For `dbConnection()`, this would mean that Javascript tries to run all of the steps inside instantly. It won't wait for `MongoClient.connect(...)` to finish its job, so the function would return a `Pending` value and fail!
