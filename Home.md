@@ -77,4 +77,4 @@ In total, the main set of tech (or *"tech stack"*) that we'll be using is **M**o
 
 ## Where to Look Next
 
-I would recommend looking at `modules.md` next to learn about some of the basics of how our files will work together.
+I would recommend looking at the Modules page next to learn about some of the basics of how our files will work together.
