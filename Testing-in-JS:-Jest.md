@@ -24,3 +24,6 @@ In the last example, we compared two values using `toBe()`. (Technically, `expec
 To compare Objects and Arrays, you need to use `toEqual()`, which moves through an entire object or array structure and compares its values one-by-one to the expected. If you're testing a function that should return a certain object or array, you should use this matcher.
 
 Alongside these, jest has a bunch of other matchers that could be useful when we're writing our tests. You can see a list of some of them [here.](https://jestjs.io/docs/using-matchers 'Matchers Tutorial')
+
+## Asynchronous Code
+
