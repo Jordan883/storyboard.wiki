@@ -25,5 +25,56 @@ To compare Objects and Arrays, you need to use `toEqual()`, which moves through 
 
 Alongside these, jest has a bunch of other matchers that could be useful when we're writing our tests. You can see a list of some of them [here.](https://jestjs.io/docs/using-matchers 'Matchers Tutorial')
 
+## Testing for Errors
+
+What if we want to check that our code throws a certain error if our function goes wrong? Jest gives us a way to do this! Take a look at the following example: 
+
+```javascript
+test('badFunction() should throw "badFunction Error!"', () => {
+  expect.assertions(1);
+  try {
+    badFunction();
+  } catch (e) {
+    expect(e).toMatch('badFunction Error!');
+  }
+});
+```
+
+We use a `try/catch` block in order to catch the error from `badFunction()`. Then, we `expect()` the error `toMatch()` what we're looking for. (Take a look at the [matchers documentation](https://jestjs.io/docs/expect#tomatchregexp--string 'toMatch() Info') for more information on this.) Most importantly, we include `expect.assertions(1)` at the top of the method. This line means that the test expects to move through one assertion (i.e. the `expect(e)` line) during its runtime. If it doesn't reach that line, then the test will be marked a failure. This is important because if `badFunction()` *doesn't throw* (which is unintended behavior!), we will never reach the `catch` section of our code and never fire our assertion. The test will be marked a pass even though our `badFunction()` isn't working correctly!
+
 ## Asynchronous Code
 
+*Before reading on, I would suggest taking a look at our wiki page on [async/await.](https://github.com/Jordan883/storyboard/wiki/Async-Await 'Async Await')*
+
+A lot of our code in this project is going to be asynchronous, so we'll need to account for that when we write our tests. For instance, imagine that we have an asynchronous function `takesAWhile()`, which has no inputs and returns the value 2. The easiest way to write a test for an async function would be to do this:
+
+```javascript
+test('Should return 2', async () => {
+    const value = await takesAWhile();
+    expect(value).toBe(2);
+});
+```
+
+Here, we `await takesAWhile()` and store its output (2) inside of `value`. Then, we call the exact same expectation-matcher syntax as before. ***(Also notice that we've marked our test function as `async`...this is because we used another async function inside!)***
+
+Jest has a bunch of other possible async syntax for Promises and Callbacks, but I don't expect we'll need to use any for our project. You can take a look at these methods [here.](https://jestjs.io/docs/asynchronous 'Jest Async Tutorial')
+
+# Setup/Teardown
+
+For a good number of our tests, I expect that we would need some setup beforehand. For instance, if we want to test a function to get a user from the database, we would need a user to exist in the database first. Jest gives us deep controls on exactly what we would like to do before and after each test executes.
+
+This control process is mainly facilitated by four basic functions:
+
+- `beforeEach([setup function])` means that jest will do the `[setup function]` at the start of each test on the file.
+- `afterEach([teardown function])` means that jest will do the `[teardown function]` at the end of each test on the file.
+- `beforeAll([setup function])` means that jest will do the `[setup function]` once before running any tests on the file.
+- `afterAll([teardown function])` means that jest will do the `[teardown function]` once after running all tests on the file.
+
+Usually, for each of these, you would declare the input `[function]` to be an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') and put whatever you want to do inside the arrow function's body. (See the test in `basicTest.test.js` for an example of this.) *(One more note: I expect that a lot of our setup/teardown will involve working with the database. Be sure to watch out for async/await syntax when you call these methods!)*
+
+## `describe()`
+
+Each of the four functions above will apply for all of the tests inside of their file. However, if we want to have special setup or teardown for only a *few* tests in the file, we can use `describe([description], [tests function])` to do it. `describe()` takes in two inputs:
+
+- `description` is a string describing the set of tests that this `describe()` applies to. For example, if we want to have special setup for all of our tests that involve deleting users from the database, we could input 'tests for deleting users'. You can think of this in the same way as the `test name` from the `test()` function.
+- `tests function` is a function that contains all of the tests and the setup that we want to do in this `describe()` call. Like some other functions on this page, it's helpful to simply input an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') here, then fill the body with the setup and tests **[TO BE CONTINUED?]**
