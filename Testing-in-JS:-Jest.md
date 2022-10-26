@@ -19,9 +19,11 @@ From my research, Jest tends to be really nice in terms of syntax and readabilit
 
 ## Matchers
 
-In the last example, we compared two values using `toBe()`. (Technically, `expect()` returns something called an *expectation* object, which we then call a *matcher* on, like `toBe()`, in order to resolve the test into a pass or failure.) *Javascript is a tricky language, and `toBe()` will not always work!* `toBe()` uses [`Object.is()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is 'Object.is() Documentation'), which does an alright job at comparing values, but isn't perfect. 
+In the last example, we compared two values using `toBe()`. (Technically, `expect()` returns something called an *expectation* object, which we then call a *matcher* on, like `toBe()`, in order to resolve the test into a pass or failure.)
 
-To compare Objects and Arrays, you need to use `toEqual()`, which moves through an entire object or array structure and compares its values one-by-one to the expected. If you're testing a function that should return a certain object or array, you should use this matcher.
+*Javascript is a tricky language, and `toBe()` will not always work!*
+
+`toBe()` uses [`Object.is()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is 'Object.is() Documentation'), which does an alright job at comparing values, but isn't perfect. To compare Objects and Arrays, you need to use `toEqual()`, which moves through an entire object or array structure and compares its values one-by-one to the expected. If you're testing a function that should return a certain object or array, you should use this matcher.
 
 Alongside these, jest has a bunch of other matchers that could be useful when we're writing our tests. You can see a list of some of them [here.](https://jestjs.io/docs/using-matchers 'Matchers Tutorial')
 
@@ -70,11 +72,75 @@ This control process is mainly facilitated by four basic functions:
 - `beforeAll([setup function])` means that jest will do the `[setup function]` once before running any tests on the file.
 - `afterAll([teardown function])` means that jest will do the `[teardown function]` once after running all tests on the file.
 
-Usually, for each of these, you would declare the input `[function]` to be an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') and put whatever you want to do inside the arrow function's body. (See the test in `basicTest.test.js` for an example of this.) *(One more note: I expect that a lot of our setup/teardown will involve working with the database. Be sure to watch out for async/await syntax when you call these methods!)*
+So, to do setup/teardown, you would fill out any of these functions that you would like to have done, and then place them at the start of your test file, before any of your tests.
+
+Usually, for each of these, you would declare the input `[function]` to be an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') and put whatever you want to do inside the arrow function's body. (See the test in `basicTest.test.js` for an example of this.) 
+
+*One more note: I expect that a lot of our setup/teardown will involve working with the database. Be sure to watch out for async/await syntax when you call these methods!*
+
+## Setup Execution Order
+
+From my understanding, you can basically consider setup execution order to be:
+
+```javascript
+beforeAll();
+for (let test of tests) {
+    beforeEach();
+    test();
+    afterEach();
+}
+afterAll();
+```
 
 ## `describe()`
 
 Each of the four functions above will apply for all of the tests inside of their file. However, if we want to have special setup or teardown for only a *few* tests in the file, we can use `describe([description], [tests function])` to do it. `describe()` takes in two inputs:
 
 - `description` is a string describing the set of tests that this `describe()` applies to. For example, if we want to have special setup for all of our tests that involve deleting users from the database, we could input 'tests for deleting users'. You can think of this in the same way as the `test name` from the `test()` function.
-- `tests function` is a function that contains all of the tests and the setup that we want to do in this `describe()` call. Like some other functions on this page, it's helpful to simply input an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') here, then fill the body with the setup and tests **[TO BE CONTINUED?]**
+- `tests function` is a function that contains all of the tests and the setup that we want to do in this `describe()` call. Like some other functions on this page, it's helpful to simply input an [arrow function](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions 'Arrow Function Documentation') here, then fill the body with what you want to do. In this case, you'd fill the body with any of the four setup functions that you'd like, and then list all of the test() calls that you want those setup functions to apply to.
+
+In short, you can think of `describe()` like defining a set of tests within a set of tests. Each `describe()` block has a name (i.e. `description`), and inside of it, it has its own special setup/teardown methods that it will apply to the set of tests that it contains.
+
+## `describe()` and Execution Order
+
+In my last paragraph, I described the `describe()` function as being like a *block.* This is also true for the execution order! You can think of a describe() call as being like an internal block in the code. Here's an example from [jest's guide](https://jestjs.io/docs/setup-teardown "Jest Setup/Teardown Tutorial"): 
+
+```javascript
+beforeAll(() => console.log('1 - beforeAll'));
+afterAll(() => console.log('1 - afterAll'));
+beforeEach(() => console.log('1 - beforeEach'));
+afterEach(() => console.log('1 - afterEach'));
+
+test('', () => console.log('1 - test'));
+
+describe('Scoped / Nested block', () => {
+    beforeAll(() => console.log('2 - beforeAll'));
+    afterAll(() => console.log('2 - afterAll'));
+    beforeEach(() => console.log('2 - beforeEach'));
+    afterEach(() => console.log('2 - afterEach'));
+
+    test('', () => console.log('2 - test'));
+});
+
+// OUTPUT:
+// 1 - beforeAll
+// 1 - beforeEach
+// 1 - test
+// 1 - afterEach
+// 2 - beforeAll
+// 1 - beforeEach
+// 2 - beforeEach
+// 2 - test
+// 2 - afterEach
+// 1 - afterEach
+// 2 - afterAll
+// 1 - afterAll
+```
+
+The first (i.e. outer) `beforeAll()` and `beforeEach()` trigger first, and then the first test happens. Then, the first `afterEach()` triggers because the first test is done. 
+
+Then, the describe block triggers. The second (i.e. inner) `beforeAll()` triggers first. Then, with the describe block being *internal* to the outer code, the *first* `beforeEach()` triggers next, *followed by the second* `beforeEach()`. The second test runs, and we work out backward: the *second* `afterEach()` goes off, then the first `afterEach()`. 
+
+(Here's one way to think about this: you have to go through the outside layer before you can get through the inside layer. Then, to leave, you have to go through the inside layer first, then the outside layer. This same execution pattern happens with all of the `...Each()` functions that just triggered.)
+
+Now, all of the `...Each()` calls are done, and the `describe()` block is done. So we call our second (internal) `afterAll()`, and the first `afterAll()` goes last. (Same as before, we have to go internal -> external to leave, so the second goes before the first.)
