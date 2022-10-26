@@ -144,3 +144,15 @@ Then, the describe block triggers. The second (i.e. inner) `beforeAll()` trigger
 (Here's one way to think about this: you have to go through the outside layer before you can get through the inside layer. Then, to leave, you have to go through the inside layer first, then the outside layer. This same execution pattern happens with all of the `...Each()` functions that just triggered.)
 
 Now, all of the `...Each()` calls are done, and the `describe()` block is done. So we call our second (internal) `afterAll()`, and the first `afterAll()` goes last. (Same as before, we have to go internal -> external to leave, so the second goes before the first.)
+
+## A Warning About Execution Order
+
+***In general, when writing test files, you'll want to keep all of your executable steps within either `test()` functions or setup/teardown functions.*** You can use `describe()` to group tests and setup together as I described earlier. But, for any of your executable test steps or setup steps, keep them inside of the `test()` or setup functions. Otherwise, [execution order can get a bit weird.](https://jestjs.io/docs/setup-teardown#order-of-execution "Jest Setup/Teardown Tutorial, Execution Order")
+
+# Mocking
+
+I expect that mocking will be *super helpful* for us during testing. What mocking means is setting up a *fake function* for testing purposes. In other words, instead of relying on a heavy, fully-implemented, real function for testing, we can use a "dummy function" that's super-lightweight, lets us record inputs, and sends set outputs. (In fact, mocking in jest has a lot of cool features that are helpful for testing!)
+
+For example, lets say we want to do some testing on some of the functions in our [`routes`](https://github.com/Jordan883/storyboard/wiki/Directories:-routes "Routes Wiki Page"). Quick summary: functions in `routes` will take in requests, then call functions from `data` to interact with the database, then send back a response. In other words, each of our `routes` functions will make use of functions from `data`. Another thing to note: database functions are generally heavy operations that take a (relatively) long time to do! Plus, we're going to be writing our specific database functions ourselves, so we can't guarantee if those functions are working correctly on their own. Another way to put it: in order to test our `routes` functions, we would have to rely on our `data` functions, which we aren't sure as to whether they're working correctly. More importantly, whoever is working on and testing `routes` would have to wait for `data` work to be done, and this is a painful blocker for our development.
+
+Mocking to the rescue! Instead of calling the actual `data` functions, a `routes` test can create *mocks* of the `data` functions it needs. These mocks can check for expected inputs and return expected outputs as desired by the tester. 
