@@ -155,4 +155,60 @@ I expect that mocking will be *super helpful* for us during testing. What mockin
 
 For example, lets say we want to do some testing on some of the functions in our [`routes`](https://github.com/Jordan883/storyboard/wiki/Directories:-routes "Routes Wiki Page"). Quick summary: functions in `routes` will take in requests, then call functions from `data` to interact with the database, then send back a response. In other words, each of our `routes` functions will make use of functions from `data`. Another thing to note: database functions are generally heavy operations that take a (relatively) long time to do! Plus, we're going to be writing our specific database functions ourselves, so we can't guarantee if those functions are working correctly on their own. Another way to put it: in order to test our `routes` functions, we would have to rely on our `data` functions, which we aren't sure as to whether they're working correctly. More importantly, whoever is working on and testing `routes` would have to wait for `data` work to be done, and this is a painful blocker for our development.
 
-Mocking to the rescue! Instead of calling the actual `data` functions, a `routes` test can create *mocks* of the `data` functions it needs. These mocks can check for expected inputs and return expected outputs as desired by the tester. 
+Mocking to the rescue! Instead of calling the actual `data` functions, a `routes` test can create *mocks* of the `data` functions it needs. These mocks can check for expected inputs and return expected outputs as desired by the tester. This has some major benefits:
+
+- Mocking functions are a lot more lightweight than using the real ones.
+- You don't have to wait for `data` development to be done before you make `routes` tests
+- By using mocks, we can create functions that are *always correct* for sake of the test. So, if the `routes` test fails with a mock, we know for *certain* that something inside our `routes` function is wrong. (If we were to use the real `data` function, and something inside *that* function was wrong, it would also cause the `routes` test to fail, and we wouldn't be sure if there was a bug in `data` or `routes`!)
+
+In other words, mocks should be core to our testing process, especially in order to make well-modularized unit tests.
+
+*(However, we would still want to make versions of the `routes` tests that use the ***real*** `data` functions! These would be ***integration tests*** which cover a greater spine of our site's functionality. Of course, they have the drawbacks described earlier, but they're still important for sake of testing that each of our site's components comes together correctly.)*
+
+## Mocks in Jest
+
+Using `jest.fn([function])` creates a mock. `function` is a function that describes is whatever we want our mock to do. (Again, [arrow functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions "Arrow Function Documentation") are your friend.) In testing, you'll want your `function` to be something really simple that does something you'd expect the real function to do. (Hence, "mocking" the function.) For instance, if a real `data` function queries the database to get user data, a mock would likely just be:
+
+```javascript
+const getUserMock = jest.fn(() => {
+    const getUserMockOutput = {
+        type: 'child',
+        email: 'myemail@google.com',
+        name: 'Test User',
+        username: 'TestUser123',
+        password: 'myPassword123!',
+        content_restrict: [3.0, 3.0]
+    };
+    return getUserMockOutput;
+});
+```
+
+Instead of going to the actual database to get a user, we just create an on-the-spot object that acts as a valid user and return it. In this way, `getUserMock` is able to recreate the function to get a user without actually doing it. This is lighter-weight than actually queuing the database to give us a user, and we know that the user that the mock gives us will always be correct, so we can use it in our `routes` tests without fear of it being wrong.
+
+**(Note: This example actually isn't a very good mock! There's a better way to declare mocks as described below.)**
+
+### `.mock`
+
+The cool part of using jest's mocks is the `.mock` property. When you make a mock function, like `getUserMock` above, you can look at its `.mock` property (`getUserMock.mock`) to see data about the mock. For instance:
+
+- `.mock` can tell you how many times this mock function has been called.
+- `.mock` can tell you what inputs this mock has received.
+- `.mock` can tell you what this mock has output.
+- And more! Check out jest's [mock tutorial](https://jestjs.io/docs/mock-functions "Jest Mock Tutorial") for more information.
+
+### Mocking to an Object
+
+Mocks have a function `.bind` that attaches a mock function to an object, like so: 
+
+```javascript
+const myMock2 = jest.fn();
+const b = {};
+const bound = myMock2.bind(b);
+bound();
+```
+
+This example creates a mock, attaches it to empty object `b`, then calls it as `bound()`, which effectively calls `b.myMock2()`. In this way, in the same way as object methods, you can attach a mock to an object and call it accordingly. (Note that jest.fn() doesn't have an input function here. This just means that myMock2 exists as a jest mock, but does nothing. In fact, this is how you'll *usually* start a mock, as described below.)
+
+### Mocks and Output
+
+Earlier, I showed an example mock that returns an object. There's a better way to implement this kind of mock, however.
