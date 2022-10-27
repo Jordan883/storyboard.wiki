@@ -255,7 +255,7 @@ First, we import our `users.js` file from the `data` directory, which contains o
 
 Now that `userData` is being mocked, we can start defining its simple behavior in the test. We directly create an output that we want our mock to spit out, and then tell the mock that it should release that output when we call `userData.getAllUsers()`. 
 
-Then, we execute the test as normal. We await the result from `userData.getAllUsers()` (which is now mocked!) and compare it to an expected result. *(Recall that we need to use `.toEqual() to compare objects. Also, we need to use `await` because `getAllUsers()` is an async function, ***and*** we need to mark our entire input test function (the arrow function) as `async`.)*
+Then, we execute the test as normal. We await the result from `userData.getAllUsers()` (which is now mocked!) and compare it to an expected result. *(Recall that we need to use `.toEqual()` to compare objects. Also, we need to use `await` because `getAllUsers()` is an async function, ***and*** we need to mark our entire input test function (the arrow function) as `async`.)*
 
 ### Side Note: A More Exciting Case
 
