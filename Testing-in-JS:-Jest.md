@@ -165,7 +165,7 @@ In other words, mocks should be core to our testing process, especially in order
 
 *(However, we would still want to make versions of the `routes` tests that use the ***real*** `data` functions! These would be ***integration tests*** which cover a greater spine of our site's functionality. Of course, they have the drawbacks described earlier, but they're still important for sake of testing that each of our site's components comes together correctly.)*
 
-## Mocks in Jest
+## Basic Mocking in Jest
 
 Using `jest.fn([function])` creates a mock. `function` is a function that describes is whatever we want our mock to do. (Again, [arrow functions](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions "Arrow Function Documentation") are your friend.) In testing, you'll want your `function` to be something really simple that does something you'd expect the real function to do. (Hence, "mocking" the function.) For instance, if a real `data` function queries the database to get user data, a mock would likely just be:
 
@@ -185,9 +185,9 @@ const getUserMock = jest.fn(() => {
 
 Instead of going to the actual database to get a user, we just create an on-the-spot object that acts as a valid user and return it. In this way, `getUserMock` is able to recreate the function to get a user without actually doing it. This is lighter-weight than actually queuing the database to give us a user, and we know that the user that the mock gives us will always be correct, so we can use it in our `routes` tests without fear of it being wrong.
 
-**(Note: This example actually isn't a very good mock! There's a better way to declare mocks as described below.)**
+**(Note: This example actually isn't a very good mock! There's a better way to declare mocks like this as described [below.](https://github.com/Jordan883/storyboard/wiki/Testing-in-JS:-Jest#mocks-and-output "Mocks and Output"))**
 
-### `.mock`
+## `.mock`
 
 The cool part of using jest's mocks is the `.mock` property. When you make a mock function, like `getUserMock` above, you can look at its `.mock` property (`getUserMock.mock`) to see data about the mock. For instance:
 
@@ -196,7 +196,7 @@ The cool part of using jest's mocks is the `.mock` property. When you make a moc
 - `.mock` can tell you what this mock has output.
 - And more! Check out jest's [mock tutorial](https://jestjs.io/docs/mock-functions "Jest Mock Tutorial") for more information.
 
-### Mocking to an Object
+## Mocking to an Object
 
 Mocks have a function `.bind` that attaches a mock function to an object, like so: 
 
@@ -209,6 +209,90 @@ bound();
 
 This example creates a mock, attaches it to empty object `b`, then calls it as `bound()`, which effectively calls `b.myMock2()`. In this way, in the same way as object methods, you can attach a mock to an object and call it accordingly. (Note that jest.fn() doesn't have an input function here. This just means that myMock2 exists as a jest mock, but does nothing. In fact, this is how you'll *usually* start a mock, as described below.)
 
-### Mocks and Output
+## Mocks and Output
 
-Earlier, I showed an example mock that returns an object. There's a better way to implement this kind of mock, however.
+Earlier, I showed an example mock that returns an object. There's a better way to implement this kind of mock, however. Calling `mockReturnValueOnce` and `mockReturnValue` on a mock, in order, is a shorthand way to tell a mock exactly what it should output. For example, let's say we're using a mock in a test that we want to output a value of 2 first, then a value of 3, and then output 0 for all future calls. To put this together, we can say:
+
+```javascript
+const myMock = jest.fn();
+myMock.mockReturnValueOnce(2).mockReturnValueOnce(3).mockReturnValue(0);
+
+// Now we'll see the output on these. 
+console.log(myMock(), myMock(), myMock(), myMock());
+// > 2, 3, 0, 0
+```
+
+This way, we can directly tell a mock what we want it to output. Even better, this method isn't hard-coded like the first mock example above! This means that this mock is less likely to contain an error, and can output different things over the course of the test, whatever we want it to output. (In fact, you don't have to use the same data types either! I chose 2, 3, and 0 for this example, but you can tell it to output 2, then 'x', then `true` for all future calls using the exact same technique.)
+
+## Mocking a Module
+
+This is another use case for jest mocks that I expect to be ***very*** powerful for our project! Jest can actually take on the role of mocking *entire modules* worth of functionality. Using this technique, we very well *can* make independent `routes` unit tests while mocking any `data` functions that we need!
+
+To start with a simpler example, let's take a look at what a possible test with the the user `data` module could look like: 
+
+```javascript
+const userData = require('users.js'); // From data folder
+
+jest.mock('userData');
+
+test('should get all users', async () => {
+    const output = [{
+        type: 'child',
+        email: 'myemail@google.com',
+        name: 'Test User',
+        username: 'TestUser123',
+        password: 'myPassword123!',
+        content_restrict: [3.0, 3.0]
+    }];
+    userData.getAllUsers.mockResolvedValue(output);
+
+    const users = await userData.getAllUsers();
+    expect(users).toEqual(resp);
+});
+```
+
+First, we import our `users.js` file from the `data` directory, which contains our database functions for users. We store our import in a const variable, `userData`. Then, we tell jest to mock the functionality of this entire module! 
+
+Now that `userData` is being mocked, we can start defining its simple behavior in the test. We directly create an output that we want our mock to spit out, and then tell the mock that it should release that output when we call `userData.getAllUsers()`. 
+
+Then, we execute the test as normal. We await the result from `userData.getAllUsers()` (which is now mocked!) and compare it to an expected result. *(Recall that we need to use `.toEqual() to compare objects. Also, we need to use `await` because `getAllUsers()` is an async function, ***and*** we need to mark our entire input test function (the arrow function) as `async`.)*
+
+### Side Note: A More Exciting Case
+
+***Ultimately, this is not a very exciting test case.*** All we did was tell jest to mock a function, give it an output to spit out, and compare that output against itself (i.e. our earlier definition, `output`, in the test function). This example was a good way to show the functionality of mocking a module, but it ultimately does nothing of value. 
+
+A case that would be more useful (but also more difficult!) would be to use mocking to test `routes`. To do this, we would likely need to do the following:
+
+- Import the following modules:
+    - `users.js` from the `data` directory; contains DB functions
+    - `users.js` from the `routes` directory; contains routing functions
+    - `axios`, an npm module that can make API calls. (We haven't discussed/installed this module yet!)
+- Using jest, *mock* the `data/users.js` functions.
+- Using a `beforeAll()` call, start our web server. (This means that our app code is running and can accept API calls!)
+- Inside of our tests...
+    - With our mock of `data/users.js`, define the outputs that each of our mocked database functions should spit out.
+        - (These data functions will be called internally by our `routes/users.js` functions, which is what we're trying to test here!)
+    - Use `axios` to make API calls to our routing functions. These calls should follow the following execution:
+        - **`axios` call -> routing function -> data function ***(mocked!)*** -> routing function -> output**
+    - So, in total, we use `axios` to call our routes, which calls our mocked data functions, and the mocked output is passed all the way back up through the routing function and out to us as a response. Then, we can use standard jest matching (`expect()`, `toBe()`, etc.) to verify that our output is correct.
+
+By putting all this together, we can ensure that our routing functions work correctly without depending on the data module for testing. In other words, this model would be our *unit tests* for our routing!
+
+## Naming Mocks
+
+When writing tests, it can be helpful to name the mocks we make, so that if the tests fail and spit out an error, we know which mock (if any) may be related to it. To name a mock, simply call `.mockName([string])` on a mock function. For instance:
+
+```javascript
+const myMock = jest.fn();
+myMock.mockName('myMockName');
+```
+
+This means that, if an error message is printed related to `myMock`, it will be referred to in the error message as 'myMockName'.
+
+## Mocking and Matchers
+
+Lastly, mocking contains some useful [matchers](https://jestjs.io/docs/mock-functions#custom-matchers "Jest Mocking Matchers") that can be called as conditions on test cases. The link here gives a primer on some of them.
+
+## More Complex Stuff: Partial Mocks and Implementation Controls
+
+The [jest tutorial](https://jestjs.io/docs/mock-functions#mocking-partials "Jest Partial Mocking Tutorial") for mocking includes additional details on things like creating partial mocks and having deeper control on mock implementations. These are some more complex topics that I don't suspect we'll immediately need, but I'm leaving the link here in case we have to cross this bridge later.
