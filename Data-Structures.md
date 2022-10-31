@@ -8,9 +8,9 @@
 * Family
   * Parent: [id<User>]
   * Children: [id<User>]
-  * Article Write History: [id<User>, id<Article>]
-  * Article View History: [id<User>, id<Article>]
-  * Comment History: [id<User>, id<Comment>]
+  * Article Write History: [[id<User>, id<Article>]]
+  * Article View History: [[id<User>, id<Article>]]
+  * Comment History: [[id<User>, id<Comment>]]
 * User
   * Type: Child/Parent
   * Email: string
