@@ -17,6 +17,7 @@
   * Name: string
   * Username: string
   * Password: string
+  * Family: id
   * Content_Restrict: [float]
     * Only for Child-type users.
 * Comment
